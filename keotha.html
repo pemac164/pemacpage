@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trò chơi kéo thả - Sử dụng mạng an toàn</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 30px; max-width: 900px; margin: auto; }
+    .dropzone { display:inline-block; width:180px; min-height:28px; border:2px dashed #aaa; vertical-align:middle; margin:2px; padding:4px 6px; border-radius:6px; background:#fff; }
+    .draggable { display:inline-block; background:#e8f0ff; padding:6px 10px; margin:6px 8px 6px 0; border:1px solid #7b9cff; border-radius:6px; cursor:grab; user-select:none; }
+    .draggable:active { cursor:grabbing; }
+    .word-bank { margin-top:18px; padding:10px 6px; border-top:1px solid #eee; }
+    button { margin-top:16px; padding:10px 16px; font-size:14px; }
+    .result { margin-top:16px; font-weight:bold; }
+    .correct { border-color:green !important; box-shadow:0 0 6px rgba(0,128,0,0.15); }
+    .wrong { border-color:red !important; box-shadow:0 0 6px rgba(255,0,0,0.12); }
+  </style>
+</head>
+<body>
+
+  <h2>🧠 Trò chơi kéo thả: Sử dụng mạng an toàn và thông minh</h2>
+  <p>Kéo các từ khóa bên dưới và thả vào các ô trống thích hợp. Mỗi câu đúng được 1 điểm.</p>
+
+  <div style="margin-bottom:12px;">
+    Khi sử dụng mạng, các em 
+    <span class="dropzone" data-answer="cần nhận thức"></span>, xác định rõ mục đích sử dụng 
+    <span class="dropzone" data-answer="thông tin"></span> và chỉ nên lựa chọn những 
+    <span class="dropzone" data-answer="cần nhận thức"></span> phục vụ học tập, vui chơi giải trí phù hợp với lứa tuổi, không nên tò mò truy cập vào những trang mạng có nội dung xấu, 
+    <span class="dropzone" data-answer="tiêu cực"></span>.
+  </div>
+
+  <div style="margin-bottom:8px;">
+    Bên cạnh đó, cần lưu ý: 
+    <span class="dropzone" data-answer="không kết bạn"></span> với những đối tượng lạ; không chia sẻ, đăng tải những thông tin thể hiện tâm trạng, cảm xúc nhất thời của mình; biết cách báo xấu khi nhận thấy thông tin không chính xác, 
+    <span class="dropzone" data-answer="không cổ xúy"></span> cho thông tin sai trái, đồng thời thông báo với cha mẹ, nhà trường và cơ quan chức năng khi thấy có 
+    <span class="dropzone" data-answer="dấu hiệu"></span> nguy hại.
+  </div>
+
+  <div class="word-bank">
+    <strong>Ngân hàng từ:</strong><br>
+    <div class="draggable" draggable="true">cần nhận thức</div>
+    <div class="draggable" draggable="true">thông tin</div>
+    <div class="draggable" draggable="true">tiêu cực</div>
+    <div class="draggable" draggable="true">không kết bạn</div>
+    <div class="draggable" draggable="true">không cổ xúy</div>
+    <div class="draggable" draggable="true">dấu hiệu</div>
+  </div>
+
+  <button onclick="kiemTra()">✅ Kiểm tra kết quả</button>
+  <button onclick="resetAll()" style="margin-left:8px">🔄 Đặt lại</button>
+
+  <div class="result" id="result"></div>
+
+  <script>
+    const draggables = document.querySelectorAll('.draggable');
+    const dropzones = document.querySelectorAll('.dropzone');
+
+    draggables.forEach(item => {
+      item.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', item.textContent);
+      });
+      // keyboard accessibility (optional)
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.target.style.outline = '2px solid #7b9cff'; }
+      });
+    });
+
+    dropzones.forEach(zone => {
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.backgroundColor = '#f0f8ff'; });
+      zone.addEventListener('dragleave', () => { zone.style.backgroundColor = ''; });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        const droppedText = e.dataTransfer.getData('text/plain');
+        zone.textContent = droppedText;
+        zone.style.backgroundColor = '';
+      });
+    });
+
+    function kiemTra() {
+      let score = 0;
+      dropzones.forEach(zone => {
+        zone.classList.remove('correct','wrong');
+        const expected = zone.dataset.answer.trim().toLowerCase();
+        const actual = (zone.textContent || '').trim().toLowerCase();
+        if (actual === expected) {
+          score++;
+          zone.classList.add('correct');
+        } else {
+          zone.classList.add('wrong');
+        }
+      });
+      document.getElementById("result").textContent = `✅ Bạn đạt ${score} / ${dropzones.length} điểm.`;
+    }
+
+    function resetAll() {
+      dropzones.forEach(z => { z.textContent = ''; z.classList.remove('correct','wrong'); });
+      document.getElementById("result").textContent = '';
+    }
+  </script>
+
+</body>
+</html>
